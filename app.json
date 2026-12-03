@@ -16,7 +16,15 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "package": "com.mastermoez.fast_taxi_driver_v2"
+      "package": "com.mastermoez.fast_taxi_driver_v2",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -31,7 +39,17 @@
           "resizeMode": "contain",
           "backgroundColor": "#000000"
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Fast Taxi သည် ခရီးစဉ်အတွက် သင့်တည်နေရာကို အသုံးပြုပါမည်။",
+          "locationAlwaysAndWhenInUsePermission": "ခရီးစဉ်အတွင်း App နောက်ခံရောက်နေချိန်တွင်လည်း GPS ကို အသုံးပြုပါမည်။",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      "expo-notifications"
     ]
   }
 }
