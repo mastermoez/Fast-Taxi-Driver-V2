@@ -1,0 +1,6 @@
+{
+  "name": "fast-taxi-offline-map",
+  "version": "1.0.0",
+  "description": "Fast Taxi Myanmar offline MBTiles native module",
+  "main": "index.ts"
+}
