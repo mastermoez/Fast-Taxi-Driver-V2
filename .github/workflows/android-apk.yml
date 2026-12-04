@@ -6,9 +6,13 @@ on:
     branches:
       - master
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,6 +34,19 @@ jobs:
 
       - name: Generate Android project
         run: npx expo prebuild --platform android --non-interactive
+
+      - name: Download Myanmar Offline Map
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/fasttaxi-map
+          gh release download offline-map-v1 \
+            --repo mastermoez/Fast-Taxi-Driver-V2 \
+            --pattern myanmar-shortbread.mbtiles \
+            --dir /tmp/fasttaxi-map
+          echo "6486d0f7b81761013dc0831b9694b0c2df1152073f787a87ca7556022ca0d59a  /tmp/fasttaxi-map/myanmar-shortbread.mbtiles" | sha256sum -c -
+          mkdir -p android/app/src/main/assets
+          cp /tmp/fasttaxi-map/myanmar-shortbread.mbtiles android/app/src/main/assets/
 
       - name: Build Release APK
         run: |

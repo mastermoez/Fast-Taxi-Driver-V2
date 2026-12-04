@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { Map as MapLibreMap, Camera } from '@maplibre/maplibre-react-native';
+import FastTaxiOfflineMap from './modules/fast-taxi-offline-map';
 import {
   SafeAreaView, View, Text, StyleSheet, ScrollView,
   Pressable, StatusBar, TextInput, Alert, AppState
@@ -32,6 +34,37 @@ export default function App() {
   const [startedAt, setStartedAt] = useState(null);
   const [seconds, setSeconds] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [mapTileTemplate, setMapTileTemplate] = useState(null);
+  const [mapStatus, setMapStatus] = useState('Myanmar Offline Map စတင်နေသည်...');
+
+  useEffect(() => {
+    let active = true;
+
+    async function startOfflineMap() {
+      try {
+        setMapStatus('Offline Map ဖိုင်ကို စစ်ဆေးနေသည်...');
+        const result = await FastTaxiOfflineMap.startBundled();
+
+        if (active && result && result.tileTemplate) {
+          setMapTileTemplate(result.tileTemplate);
+          setMapStatus(result.message || 'Offline Map အသင့်ဖြစ်ပါပြီ');
+        } else if (active) {
+          setMapStatus('Offline Map ချိတ်ဆက်မရပါ');
+        }
+      } catch (error) {
+        console.log('Offline Map startup error:', error);
+        if (active) {
+          setMapStatus('Offline Map ဖွင့်မရပါ: ' + (error?.message || 'Unknown error'));
+        }
+      }
+    }
+
+    startOfflineMap();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const fare = trip === 'idle' || trip === 'finished'
     ? 0
@@ -358,19 +391,106 @@ export default function App() {
         </View>
 
         <View style={styles.map}>
-          <View style={styles.mapGrid} />
-          <View style={[styles.road, styles.roadOne]} />
-          <View style={[styles.road, styles.roadTwo]} />
-          <View style={[styles.road, styles.roadThree]} />
-          <View style={[styles.road, styles.roadFour]} />
+          {mapTileTemplate ? (
+            <MapLibreMap
+              style={{ flex: 1 }}
+              attribution={false}
+              logo={false}
+              mapStyle={{
+                version: 8,
+                sources: {
+                  shortbread: {
+                    type: 'vector',
+                    tiles: [mapTileTemplate],
+                    minzoom: 0,
+                    maxzoom: 14
+                  }
+                },
+                layers: [
+                  {
+                    id: 'background',
+                    type: 'background',
+                    paint: { 'background-color': '#142333' }
+                  },
+                  {
+                    id: 'land',
+                    type: 'fill',
+                    source: 'shortbread',
+                    'source-layer': 'land',
+                    paint: { 'fill-color': '#263B46' }
+                  },
+                  {
+                    id: 'water-polygons',
+                    type: 'fill',
+                    source: 'shortbread',
+                    'source-layer': 'water_polygons',
+                    paint: { 'fill-color': '#102E46' }
+                  },
+                  {
+                    id: 'ocean',
+                    type: 'fill',
+                    source: 'shortbread',
+                    'source-layer': 'ocean',
+                    paint: { 'fill-color': '#0D263D' }
+                  },
+                  {
+                    id: 'street-polygons',
+                    type: 'fill',
+                    source: 'shortbread',
+                    'source-layer': 'street_polygons',
+                    minzoom: 11,
+                    paint: { 'fill-color': '#526477' }
+                  },
+                  {
+                    id: 'water-lines',
+                    type: 'line',
+                    source: 'shortbread',
+                    'source-layer': 'water_lines',
+                    paint: {
+                      'line-color': '#245477',
+                      'line-width': 1.5
+                    }
+                  },
+                  {
+                    id: 'boundaries',
+                    type: 'line',
+                    source: 'shortbread',
+                    'source-layer': 'boundaries',
+                    paint: {
+                      'line-color': '#D1A85C',
+                      'line-width': 1,
+                      'line-opacity': 0.65
+                    }
+                  },
+                  {
+                    id: 'streets',
+                    type: 'line',
+                    source: 'shortbread',
+                    'source-layer': 'streets',
+                    minzoom: 14,
+                    paint: {
+                      'line-color': '#A8B5C2',
+                      'line-width': 1
+                    }
+                  }
+                ]
+              }}
+            >
+              <Camera
+                initialViewState={{
+                  center: [96.1951, 16.8661],
+                  zoom: 6.5
+                }}
+              />
+            </MapLibreMap>
+          ) : (
+            <View style={styles.mapLoading}>
+              <Text style={styles.mapLoadingTitle}>FAST TAXI OFFLINE MAP</Text>
+              <Text style={styles.mapBottomText}>{mapStatus}</Text>
+            </View>
+          )}
           <View style={styles.mapTag}>
             <Text style={styles.mapTagText}>YANGON • MYANMAR</Text>
-          </View>
-          <View style={styles.mapPin}>
-            <Text style={styles.pinText}>🚕</Text>
-          </View>
-          <View style={styles.mapBottom}>
-            <Text style={styles.mapBottomText}>Offline Map ကို ချိတ်ဆက်ရန် ကျန်ရှိသည်</Text>
           </View>
         </View>
 
@@ -554,6 +674,8 @@ const styles = StyleSheet.create({
   welcomeTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: '800' },
   welcomeSub: { color: '#8995A8', fontSize: 12, marginTop: 5 },
   map: { height: 520, marginHorizontal: 10, borderRadius: 18, backgroundColor: '#172638', overflow: 'hidden', position: 'relative' },
+  mapLoading: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, backgroundColor: '#142333' },
+  mapLoadingTitle: { color: '#FFC928', fontSize: 14, fontWeight: '900', marginBottom: 10 },
   mapGrid: { ...StyleSheet.absoluteFillObject, borderWidth: 1, borderColor: '#243B50' },
   road: { position: 'absolute', height: 9, backgroundColor: '#30465A', borderRadius: 8 },
   roadOne: { width: '120%', top: 70, left: -20, transform: [{rotate: '20deg'}] },
