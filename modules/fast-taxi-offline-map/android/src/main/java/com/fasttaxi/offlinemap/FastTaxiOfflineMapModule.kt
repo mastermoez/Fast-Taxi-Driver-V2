@@ -4,8 +4,6 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
@@ -183,7 +181,7 @@ class FastTaxiOfflineMapModule : Module() {
     }
 
     AsyncFunction("startBundled") {
-      withContext(Dispatchers.IO) {
+
         val context = appContext.reactContext
           ?: throw IllegalStateException("Android Context မရရှိပါ")
 
@@ -226,11 +224,10 @@ class FastTaxiOfflineMapModule : Module() {
           "fileSize" to destination.length(),
           "message" to "Myanmar Offline Map အဆင်သင့်ဖြစ်ပါပြီ"
         )
-      }
     }
 
     AsyncFunction("importAndStart") { uriString: String ->
-      withContext(Dispatchers.IO) {
+
         val context = appContext.reactContext
           ?: throw IllegalStateException("Android Context မရရှိပါ")
 
@@ -260,7 +257,6 @@ class FastTaxiOfflineMapModule : Module() {
           "fileSize" to destination.length(),
           "message" to "Myanmar Offline Map အဆင်သင့်ဖြစ်ပါပြီ"
         )
-      }
     }
   }
 }
